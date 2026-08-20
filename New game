@@ -1,0 +1,71 @@
+CREATE DATABASE examen_2026_primavera;
+USE examen_2026_primavera;
+
+CREATE TABLE Laboratorio (
+    Id_laboratorio INT AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    PRIMARY KEY (Id_laboratorio)
+);
+
+CREATE TABLE Medicamento (
+    Id_medicamento INT PRIMARY KEY AUTO_INCREMENT,
+    Nombre VARCHAR(100) NOT NULL,
+    precio DECIMAL(10, 2) NOT NULL,
+    cantidad INT NOT NULL,
+    Id_laboratorio INT NOT NULL
+);
+
+CREATE TABLE stock (
+    Id_farmacia INT NOT NULL,
+    Id_medicamento INT NOT NULL,
+    cantidad SMALLINT NOT NULL,
+    fecha_registro DATE,
+    PRIMARY KEY (Id_farmacia, Id_medicamento)
+);
+
+-- a) Foreign key
+ALTER TABLE Medicamento 
+ADD CONSTRAINT fk_medicamento_laboratorio 
+FOREIGN KEY (Id_laboratorio) REFERENCES Laboratorio(Id_laboratorio);
+
+ALTER TABLE stock 
+ADD CONSTRAINT fk_stock_medicamento 
+FOREIGN KEY (Id_medicamento) REFERENCES Medicamento(Id_medicamento);
+
+-- b) Default
+ALTER TABLE Medicamento 
+ALTER COLUMN cantidad SET DEFAULT 0;
+
+-- c) Unique
+ALTER TABLE Laboratorio 
+ADD CONSTRAINT unq_laboratorio_nombre UNIQUE (nombre);
+
+-- d) Obligatoriedad (NOT NULL)
+ALTER TABLE Medicamento 
+MODIFY Nombre VARCHAR(100) NOT NULL;
+
+-- e) Dominio (CHECK)
+ALTER TABLE Medicamento 
+ADD CONSTRAINT chk_precio_positivo CHECK (precio >= 0);
+
+-- 1º Insertar en Laboratorio
+INSERT INTO Laboratorio (nombre) VALUES ('Pfizer'), ('Bayer'), ('Roche');
+
+-- 2º Insertar en Medicamento
+INSERT INTO Medicamento (Nombre, precio, cantidad, Id_laboratorio) 
+VALUES ('Paracetamol 500mg', 45.50, 100, 1),
+       ('Aspirina 100mg', 30.00, 150, 2);
+
+-- 3º Insertar en stock
+INSERT INTO stock (Id_farmacia, Id_medicamento, cantidad, fecha_registro) 
+VALUES (1, 1, 50, '2026-08-19');
+
+UPDATE Laboratorio 
+SET nombre = 'Pfizer Pharmaceuticals' 
+WHERE Id_laboratorio = 1;
+
+DELETE FROM stock 
+WHERE Id_farmacia = 1 AND Id_medicamento = 1;
+
+SELECT * FROM Laboratorio 
+WHERE Id_laboratorio = 5;
